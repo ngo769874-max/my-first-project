@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE × OPC × 黑客松 名词抽认卡 v2</title>
+<style>
+:root{
+  --ink:#111; --paper:#f7f4ec; --cream:#fdf6dc; --beige:#faf7ef;
+  --green:#2e7d5b; --green-l:#e3efe7;
+  --red:#c8503c; --red-l:#f6e4df;
+  --blue:#3a6ea5; --blue-l:#e2eaf3;
+  --gray:#6b675c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  background-color:var(--paper);
+  background-image:radial-gradient(#d8d4c8 1.5px, transparent 1.5px);
+  background-size:22px 22px;
+  color:var(--ink);
+  min-height:100vh;
+}
+.wrap{max-width:960px;margin:0 auto;padding:20px 18px 40px;}
+/* ---------- header ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px;}
+.brand{background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border:2px solid var(--ink);border-radius:2px;box-shadow:4px 4px 0 rgba(17,17,17,.25);letter-spacing:.5px;}
+.topbtns{display:flex;gap:12px;flex-wrap:wrap;}
+/* ---------- buttons ---------- */
+.btn{
+  font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);
+  background:#fff;border:2px solid var(--ink);border-radius:2px;
+  box-shadow:4px 4px 0 var(--ink);padding:9px 16px;cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+.btn-dark{background:var(--ink);color:#fff;}
+.btn:disabled,.btn[disabled]{color:#9a968b;border-color:#b9b5a9;box-shadow:4px 4px 0 #b9b5a9;background:#fff;cursor:not-allowed;transform:none;}
+.btn:disabled:hover,.btn[disabled]:hover{transform:none;box-shadow:4px 4px 0 #b9b5a9;}
+.btn-sm{font-size:13px;padding:6px 12px;}
+/* ---------- hero ---------- */
+h1{font-size:clamp(24px,4.2vw,40px);font-weight:900;line-height:1.25;letter-spacing:.5px;}
+.sub{color:var(--gray);font-size:clamp(13px,1.8vw,15px);margin-top:10px;line-height:1.7;}
+.dashed-hr{border:none;border-top:2px dashed var(--ink);margin:20px 0;}
+/* ---------- progress ---------- */
+.progress-row{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.progress-track{flex:1;height:16px;background:#fff;border:2px solid var(--ink);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;width:0%;background:var(--cream);border-right:2px solid var(--ink);transition:width .4s ease;}
+.progress-fill.zero{border-right:none;}
+.progress-text{font-size:13px;font-weight:700;white-space:nowrap;}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px;}
+.tab{font-family:inherit;font-size:13px;font-weight:700;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:2px;box-shadow:4px 4px 0 var(--ink);padding:8px 14px;cursor:pointer;transition:transform .12s,box-shadow .12s;}
+.tab:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink);}
+.tab:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+.tab.active{background:var(--ink);color:#fff;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;border:1.5px solid var(--ink);vertical-align:1px;}
+/* ---------- card stage ---------- */
+.stage{perspective:1600px;max-width:880px;height:600px;margin:0 auto 24px;}
+.card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s;}
+.card-inner.flipped{transform:rotateY(180deg);}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:#fff;border:2px solid var(--ink);border-radius:3px;box-shadow:6px 6px 0 var(--ink);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.face.front{cursor:pointer;}
+.face.back{transform:rotateY(180deg);}
+/* front */
+.front-top{display:flex;align-items:center;gap:10px;padding:18px 22px 0;}
+.cat-badge{font-size:12px;font-weight:800;padding:4px 10px;border:2px solid var(--ink);border-radius:2px;white-space:nowrap;}
+.done-tag{font-size:12px;font-weight:800;color:var(--green);background:var(--green-l);border:2px solid var(--green);border-radius:2px;padding:3px 8px;white-space:nowrap;}
+.counter{margin-left:auto;color:var(--gray);font-size:13px;font-weight:700;}
+.front-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 26px 52px;min-height:0;}
+.term{font-size:clamp(32px,6vw,54px);font-weight:900;line-height:1.2;letter-spacing:1px;}
+.en{color:var(--gray);font-size:clamp(12px,1.8vw,15px);margin-top:10px;font-weight:600;letter-spacing:.3px;}
+.quote{
+  margin-top:28px;max-width:640px;background:var(--cream);border:2px dashed var(--ink);border-radius:2px;
+  padding:14px 20px;font-weight:700;font-size:clamp(14px,2vw,17px);line-height:1.8;
+}
+.front-bottom{border-top:2px dashed var(--ink);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.tip{color:var(--gray);font-size:13px;line-height:1.6;}
+/* back */
+.back-top{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--beige);border-bottom:2px solid var(--ink);flex-wrap:wrap;}
+.back-term{font-size:17px;font-weight:900;}
+.back-top .btn{margin-left:auto;}
+.back-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px;display:flex;flex-direction:column;gap:16px;min-height:0;}
+.block{background:#fff;border:2px solid var(--ink);border-radius:2px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;}
+.block h3{font-size:15px;font-weight:900;margin-bottom:10px;}
+.block p{font-size:14px;line-height:1.85;}
+.sq{background:var(--beige);border:2px solid var(--ink);border-left-width:6px;border-radius:2px;padding:10px 12px;margin-top:10px;}
+.sq:first-of-type{margin-top:0;}
+.sq0{border-left-color:var(--green);} .sq0 .sq-title{color:var(--green);}
+.sq1{border-left-color:var(--red);}   .sq1 .sq-title{color:var(--red);}
+.sq2{border-left-color:var(--blue);}  .sq2 .sq-title{color:var(--blue);}
+.sq-title{font-size:13.5px;font-weight:800;margin-bottom:6px;}
+.sq p{font-size:13.5px;line-height:1.8;}
+.hint-btn{font-family:inherit;margin-top:8px;font-size:12.5px;font-weight:700;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:2px;padding:4px 10px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .1s,box-shadow .1s;}
+.hint-btn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
+.hint-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
+.hint{margin-top:8px;font-size:13px;line-height:1.8;background:#fff;border:2px dashed var(--ink);border-radius:2px;padding:8px 10px;}
+/* quiz */
+.quiz-status{font-size:12.5px;color:var(--gray);margin-bottom:10px;font-weight:600;}
+.quiz-status.done{color:var(--green);font-weight:800;}
+.quiz-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;line-height:2.2;padding:6px 0;}
+.quiz-row + .quiz-row{border-top:2px dashed #d8d4c8;}
+.blank{
+  font-family:inherit;font-size:14px;font-weight:700;width:120px;max-width:40vw;
+  border:2px solid var(--ink);border-radius:2px;padding:5px 8px;background:#fff;color:var(--ink);outline:none;
+}
+.blank:focus{background:var(--cream);}
+.blank.ok{background:var(--green-l);border-color:var(--green);color:var(--green);}
+.blank.bad{background:var(--red-l);border-color:var(--red);color:var(--red);}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .35s ease;}
+.fb{font-size:13px;font-weight:800;min-width:20px;}
+.fb.good{color:var(--green);} .fb.wrong{color:var(--red);}
+/* nav */
+.nav{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;max-width:880px;margin:0 auto;}
+/* overview */
+.overlay{position:fixed;inset:0;background:rgba(17,17,17,.4);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50;}
+.overlay[hidden]{display:none;}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:3px;box-shadow:6px 6px 0 var(--ink);width:100%;max-width:640px;max-height:82vh;display:flex;flex-direction:column;}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:2px solid var(--ink);background:var(--cream);}
+.panel-head strong{font-size:16px;font-weight:900;}
+.panel-body{overflow-y:auto;padding:16px 18px;-webkit-overflow-scrolling:touch;}
+.ov-group{margin-bottom:16px;}
+.ov-group:last-child{margin-bottom:0;}
+.ov-title{font-size:13px;font-weight:900;margin-bottom:8px;}
+.ov-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-family:inherit;font-size:14px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:2px;box-shadow:3px 3px 0 var(--ink);padding:8px 12px;margin-bottom:8px;cursor:pointer;transition:transform .1s,box-shadow .1s;}
+.ov-item:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink);}
+.ov-item:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+.ov-en{color:var(--gray);font-size:11.5px;font-weight:600;margin-left:auto;text-align:right;}
+.ov-check{color:var(--green);font-weight:900;}
+footer{margin-top:30px;text-align:center;color:var(--gray);font-size:12px;}
+/* mobile */
+@media (max-width:720px){
+  .wrap{padding:14px 12px 30px;}
+  .stage{height:78vh;min-height:480px;}
+  .front-mid{padding:8px 16px 30px;}
+  .front-bottom{flex-direction:column;align-items:stretch;text-align:center;}
+  .front-bottom .btn{width:100%;padding:12px;}
+  .btn{padding:11px 14px;}
+  .nav .btn{flex:1;min-width:100px;padding:12px 8px;}
+  .back-body{padding:12px;}
+  .blank{width:100px;font-size:15px;padding:8px;}
+  .quiz-row .btn-sm{padding:9px 14px;}
+  .topbar{margin-bottom:18px;}
+  .topbtns{width:100%;}
+  .topbtns .btn{flex:1;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">FDE × OPC × 黑客松 名词抽认卡</span>
+    <div class="topbtns">
+      <button class="btn btn-dark" id="drawBtn">🎴 抽卡模式</button>
+      <button class="btn" id="overviewBtn">📋 18词总览</button>
+    </div>
+  </div>
+
+  <h1>3 大板块 18 个必修名词 · 苏格拉底自测卡</h1>
+  <p class="sub">正面看黑话 → 翻面看人话与「澄清 / 假设 / 证据」三问 → 滑到底部做填空自测再揭晓答案</p>
+  <hr class="dashed-hr">
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill zero" id="progFill"></div></div>
+    <span class="progress-text" id="progText">已吃透 0 / 18 张</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-filter="all">全部 (18)</button>
+    <button class="tab" data-filter="0"><span class="dot" style="background:#2e7d5b"></span>01 FDE 必修 (6)</button>
+    <button class="tab" data-filter="1"><span class="dot" style="background:#c8503c"></span>02 OPC 一人公司 (6)</button>
+    <button class="tab" data-filter="2"><span class="dot" style="background:#3a6ea5"></span>03 黑客松生存词 (6)</button>
+  </div>
+
+  <div class="stage">
+    <div class="card-inner" id="cardInner">
+      <div class="face front" id="frontFace"></div>
+      <div class="face back" id="backFace"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prevBtn">← 上一张</button>
+    <button class="btn" id="flipBtn">↻ 翻面（空格键）</button>
+    <button class="btn" id="nextBtn">下一张 →</button>
+  </div>
+
+  <footer>v2 · 新粗野主义风格 · 数据仅存于本机浏览器</footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <strong>📋 18 词总览</strong>
+      <button class="btn btn-sm" id="closeOv">✕ 关闭</button>
+    </div>
+    <div class="panel-body" id="ovBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const DATA={"cats":[{"name":"01 FDE 必修","color":"#2e7d5b","light":"#e3efe7"},{"name":"02 OPC 一人公司","color":"#c8503c","light":"#f6e4df"},{"name":"03 黑客松生存词","color":"#3a6ea5","light":"#e2eaf3"}],"sq":[{"t":"1. 澄清问题（边界与定义在哪？）","c":"#2e7d5b"},{"t":"2. 探究假设（我们以为的，现场真是这样吗？）","c":"#c8503c"},{"t":"3. 寻找证据（要什么真实记录来验证？）","c":"#3a6ea5"}],"cards":[{"cat":0,"term":"FDE","en":"Forward Deployed Engineer","q":"为什么公司不派销售、不派远程研发，偏偏要把一个工程师『塞』进客户办公室？","tr":"驻到客户现场、边发现真实问题边写代码的工程师，把客户说不清的痛点直接变成能跑的软件，而不是隔着需求文档传话。","asks":["FDE 和传统外包驻场、实施顾问的边界在哪？他对业务结果负责还是只对交付代码负责？","我们以为客户缺的是『一套系统』，会不会其实缺的是『一个没人执行的流程』？","驻场第一周该向谁要哪些真实材料：一线员工一天的操作记录、正在用的 Excel 和微信群截图？"],"hints":["看责任对象：外包驻场按需求文档交付代码就收工，FDE 要对业务指标的改善负责，有权改需求甚至砍功能。","先跟一线走一遍完整流程：如果痛点靠一张检查表就能解决，说明缺的是执行机制，别急着写系统。","找一线主管要近一周的操作台账、在用 Excel 和群聊截图，再跟看半天真实作业；记录与口头描述冲突时，以记录为准。"],"blanks":[{"pre":"FDE 全称是 ","post":" Deployed Engineer","a":["Rm9yd2FyZA=="]},{"pre":"FDE 的核心工作地点是","post":"现场","a":["5a6i5oi3"]}]},{"cat":0,"term":"Discovery 驻场调研","en":"Discovery / On-site Research","q":"为什么第一天不该打开电脑写代码，而该搬凳子坐在收费员旁边？","tr":"先看清用户真实怎么干活、卡在哪，再决定做什么；调研的产出是真实痛点清单，不是功能清单。","asks":["『调研完成』的标准是什么——访谈了几个关键角色、跟看了几条完整流程才算够？","老板嘴里的痛点和一线员工手上的痛点，是同一个吗？","能不能要到最近一周的真实排班表、台账、审批单和群聊记录来交叉验证？"],"hints":["给自己定硬标准：至少访谈老板、一线、下游 3 类角色，完整跟看 2 条核心流程，能画出卡点位置图才算够。","把两边说法分开记：老板常说『看不清数据』，一线常卡在『重复录入』；同一条流程各自走一遍再对比。","直接开口要原始件：排班表、审批单、群聊导出，交叉比对时间戳和数量；口头说『很麻烦』的地方要能在记录里找到对应。"],"blanks":[{"pre":"Discovery 阶段最重要的产出是真实","post":"清单","a":["55eb54K5"]},{"pre":"调研要看用户的","post":"记录，而不是只听口头描述","a":["55yf5a6e5pON5L2c","5Y+w6LSm","5pON5L2c"]}]},{"cat":0,"term":"MVP","en":"Minimum Viable Product","q":"为什么第一版只做 1 个功能，客户反而更快点头？","tr":"用最小成本做出能解决最痛那一个问题的可用版本，先验证价值，再谈加功能。","asks":["这个产品的『最小』边界在哪——砍掉哪个功能它就不成立？","我们以为客户要 10 个功能，有没有证据表明 1 个就够他掏钱？","用什么样本验证：让 3 个真实用户完整跑一遍并记录卡点？"],"hints":["做减法测试：逐个假设砍掉某功能，问用户还愿不愿用；砍到不能再砍剩下的那一个，就是最小边界。","别猜，拿行动验证：让目标用户为这一个功能付小额定金或签试用承诺，掏钱、签约才是证据。","找 3 个真实用户全程跑一遍，录屏并记下每个卡点和耗时；能独立完成核心任务的比例就是验证结果。"],"blanks":[{"pre":"MVP 全称 Minimum ","post":" Product","a":["VmlhYmxl"]},{"pre":"MVP 验证的核心是","post":"而不是功能数量","a":["5Lu35YC8"]}]},{"cat":0,"term":"PoC","en":"Proof of Concept","q":"客户说『你先证明给我看』，他到底要看什么？","tr":"用一个小实验证明关键技术路径走得通，不需要完整界面，跑通最关键那一步就够。","asks":["这次 PoC 要证明的『那一件事』是什么？验收标准怎么量化？","我们默认这条技术路线可行，最大的不确定环节在哪？","用什么真实数据样本跑测试，而不是用理想化的演示数据？"],"hints":["把命题写成一句可判真伪的话，如『识别准确率≥90%』；先和客户确认这个验收数字再动手。","列出技术链条各环节，标出最没把握的一环（如弱网传输、脏数据识别），PoC 只打这一环。","向客户要一批带噪声的真实样本（拍歪的照片、缺字段的表格），用它跑测试并留存结果日志。"],"blanks":[{"pre":"PoC 全称 Proof of ","post":"","a":["Q29uY2VwdA=="]},{"pre":"PoC 证明的是技术","post":"性","a":["5Y+v6KGM"]}]},{"cat":0,"term":"SLA","en":"Service Level Agreement","q":"为什么合同里写『99.9%』，比写『我们很稳定』值钱一百倍？","tr":"把服务承诺变成可量化指标和违约赔付条款，比如可用性、响应时限，让『稳定』变成可以追责的数字。","asks":["99.9% 的分母是什么——按月还是按年？停机怎么认定？","我们承诺 2 小时响应，团队现在的真实响应数据撑得住吗？","要不要先拉最近一个月的故障与响应记录，再定敢签的数字？"],"hints":["白纸黑字写清口径：按月计算、计划内维护是否剔除、连续多少分钟不可用算一次停机，避免事后扯皮。","先查历史：拉最近 30 天工单响应时间分布，若 P90 已超 2 小时，就先修流程再签承诺。","用故障记录算出真实可用性，再留一档余量报数字；敢签的数＝历史最差月份也能达到的数。"],"blanks":[{"pre":"SLA 全称 Service Level ","post":"","a":["QWdyZWVtZW50"]},{"pre":"『99.9%』通常指系统","post":"率","a":["5Y+v55So"]}]},{"cat":0,"term":"UAT","en":"User Acceptance Testing","q":"为什么开发说『做完了』不算完，保洁阿姨点头才算完？","tr":"让真实用户在真实业务场景里把流程完整走一遍，确认能用、敢用，才算交付；测试环境全绿不等于现场能跑。","asks":["验收通过的边界是什么——哪些场景必须过、谁签字才算数？","我们以为流程顺了，用户在弱网、老手机、手套湿手的现场也顺吗？","能否安排 2-3 个一线用户按真实工单跑一遍并录下卡点？"],"hints":["提前列验收场景清单并约定签字人：核心流程＋高频异常场景必须全过，由业务负责人签字，不是开发自测。","把测试搬到真实环境：用现场的网络、旧手机、戴手套各操作一遍，实验室通过不算数。","约 2-3 名一线用户按真实工单操作，全程录屏记卡点；同一卡点出现两次就必须修完再验。"],"blanks":[{"pre":"UAT 全称 User ","post":" Testing","a":["QWNjZXB0YW5jZQ=="]},{"pre":"UAT 的执行人是","post":"而不是开发","a":["55yf5a6e55So5oi3","55So5oi3","5a6i5oi3"]}]},{"cat":1,"term":"OPC","en":"One Person Company","q":"为什么有人不融资、不招人，一年也能做到七位数营收？","tr":"一个人把 AI 和自动化当员工，用极低固定成本运转整家公司；人只做判断与关系，重复劳动全部交给工具。","asks":["你的公司里哪些环节必须『人』做，哪些其实可以今天就自动化？","你以为多接单就要多招人，AI 杠杆下这个假设还成立吗？","列出你上周耗时最多的 5 件事，逐件标注能否被工具替代的证据？"],"hints":["画一张环节表：判断、谈判、关系维护留给人；报价单生成、排期提醒、初稿撰写今天就交给工具。","算一笔账：多接一单要增加多少小时？如果 AI 能承接其中 80% 的重复工作，增收就不必增人。","导出上周日历和工时记录，选耗时前 5 件事逐件试跑一次自动化，用实际节省的小时数当证据。"],"blanks":[{"pre":"OPC 全称 One ","post":" Company","a":["UGVyc29u"]},{"pre":"OPC 把","post":"当作员工杠杆","a":["QUk=","5Lq65bel5pm66IO9","6Ieq5Yqo5YyW5bel5YW3"]}]},{"cat":1,"term":"PMF","en":"Product Market Fit","q":"为什么产品没人骂也没人夸，才是最危险的信号？","tr":"产品恰好击中一群人的真实需求，用户会主动留下、主动付费、主动推荐；无感比差评更说明没打中。","asks":["你的目标用户到底是谁——能说出 3 个具体的人名吗？","你以为的『刚需』，用户现在没有你的产品是怎么凑合解决的？","看什么硬证据：次周留存、付费转化、有没有人主动拉朋友来用？"],"hints":["写出 3 个能打电话的具体用户名字和他们的使用场景；说不出名字，说明用户画像还停留在想象。","去问用户现在的替代方案：用 Excel 硬扛还是花钱雇人？替代成本越高，你的刚需成色越足。","盯三个数：次周留存、付费转化率、老带新数量；连续 4 周向上走才算打中，问卷好评不算。"],"blanks":[{"pre":"PMF 全称 Product ","post":" Fit","a":["TWFya2V0"]},{"pre":"判断 PMF 最硬的证据是用户的留存与","post":"行为","a":["5LuY6LS5","5o6o6I2Q","5Li75Yqo5o6o6I2Q"]}]},{"cat":1,"term":"AI 杠杆","en":"AI Leverage","q":"为什么同样一个人，有人只能接单干活，有人能同时服务 50 个客户？","tr":"用 AI 把自己的专业能力批量复制，产出不再和时间线性挂钩，多服务一个客户的边际成本趋近于零。","asks":["你的收入现在是按时间卖还是按结果卖？边界在哪？","你以为服务质量必须靠亲自盯，AI 加抽检能不能保住 80 分？","挑一个交付环节做对照实验：AI 辅助前后的耗时与质量数据各是多少？"],"hints":["看报价单：按小时计费就是卖时间；改成按结果、按件计费，才逼你把交付流程工具化。","设计抽检机制：AI 产出全量、人抽 20% 复核，用错误率数据证明质量守住底线后再放量。","选一个环节（如写初稿）做对照：各做 5 单，记录耗时和返工率，用前后对比数据决定是否推广。"],"blanks":[{"pre":"杠杆的本质是让产出与投入的时间","post":"钩","a":["6ISx"]},{"pre":"AI 杠杆下，多服务一个客户的","post":"成本趋近于零","a":["6L656ZmF"]}]},{"cat":1,"term":"单位经济","en":"Unit Economics","q":"为什么每单亏 5 块的生意，卖得越多死得越快？","tr":"先算清一单、一个客户到底赚不赚钱（LTV 对比 CAC）；单位模型不成立时，规模化只会加速死亡。","asks":["你的『单位』定义是什么——一单、一个客户还是一次服务？成本口径含不含你自己的时间？","你以为薄利多销能翻盘，亏损模型下这个假设错在哪？","拉出最近 10 单的真实收支：获客花了多少、交付花了多少、复购了几次？"],"hints":["先定口径再算账：建议以『一个客户』为单位，成本里给自己工时按市价计费，否则利润是假的。","亏 5 块的单卖 1 万份就是亏 5 万：先提价或降交付成本把单笔转正，再谈放量。","翻最近 10 单的收款和支出流水，逐单记获客费用、交付耗时成本、复购次数，算出真实 LTV/CAC。"],"blanks":[{"pre":"LTV 指客户","post":"价值","a":["57uI6Lqr","55Sf5ZG95ZGo5pyf"]},{"pre":"CAC 指","post":"成本","a":["6I635a6i"]}]},{"cat":1,"term":"Build in Public 公开构建","en":"Build in Public","q":"为什么把失败过程发到网上，反而比打广告更能带来客户？","tr":"公开分享做产品的真实过程与数据，持续积累信任和受众；对一人公司来说，分发渠道就是最便宜的获客。","asks":["你公开的内容边界在哪——哪些数据可以晒、哪些客户信息绝不能露？","你以为用户只关心成品，过程里的踩坑是不是恰恰最能建立信任？","连发 4 周构建日志，记录粉丝、私信咨询、成单各多少，用数据说话？"],"hints":["定一条红线：可晒自己的数据、踩坑和方法；客户名称、金额、截图一律脱敏或不发。","试发一篇踩坑复盘对比一篇成品宣传，看私信和咨询量；通常真实过程带来的信任转化更高。","固定每周发一篇构建日志，连发 4 周，用表格记新增关注、咨询数、成单数，验证这条渠道是否成立。"],"blanks":[{"pre":"Build in Public 核心解决的是","post":"问题","a":["5YiG5Y+R","6I635a6i"]},{"pre":"公开构建积累的最重要资产是","post":"","a":["5L+h5Lu7","5Y+X5LyX"]}]},{"cat":1,"term":"护城河","en":"Moat","q":"为什么你的功能一周就被大厂抄走，你还敢继续做？","tr":"功能不是壁垒，难被复制的结构性优势才是：专有数据积累、嵌入客户工作流、细分领域的深度信任。","asks":["你的优势是『功能领先』还是『别人懒得进、进不来』？边界在哪？","你以为大厂看不上这个细分市场，这个假设能撑几年？","有什么证据：客户迁移成本清单、你独有的数据量、续费率？"],"hints":["自问：对手抄走全部功能后客户还留吗？留下的理由（数据迁移成本、工作流嵌入）才是护城河。","别赌大厂看不上：查它近一年进入相邻细分市场的动作，假设窗口只有 1-2 年，期间把壁垒做厚。","列三份证据：客户迁移要重录多少数据、你独有数据的条数、近半年续费率；数字越硬，壁垒越真。"],"blanks":[{"pre":"护城河指难以被","post":"的结构性优势","a":["5aSN5Yi2"]},{"pre":"对 OPC 最现实的护城河常是细分领域的深耕与","post":"","a":["5L+h5Lu7","5pWw5o2u","5pWw5o2u56ev57Sv"]}]},{"cat":2,"term":"评审逻辑","en":"Judging Logic","q":"为什么代码写得最好的队，往往不是拿奖的队？","tr":"评委每队只有几分钟，打分的是『问题讲得清 + 演示看得见 + 故事记得住』，不是代码行数和技术难度。","asks":["这次比赛评分表里各项权重是多少？我们按权重分配时间了吗？","我们以为技术深度能打动评委，几分钟里他真的看得见吗？","找一个没参与项目的人看一遍路演，问他记住了什么？"],"hints":["开赛先要评分表，把权重换算成小时：演示占 40% 就把 40% 的时间投给演示打磨。","评委几分钟内只能感知界面和故事：把技术深度翻译成一句『所以我们快 10 倍』的可见结果。","路演后只问路人一个问题：『你记住了什么？』答不上核心点就重改结构，而不是加内容。"],"blanks":[{"pre":"黑客松评审每队通常只有","post":"分钟量级","a":["5Yeg","Mw==","NQ==","My01"]},{"pre":"评审看的是问题、演示和","post":"","a":["5pWF5LqL"]}]},{"cat":2,"term":"Pitch 路演","en":"Pitch","q":"为什么 90 秒讲不清『你解决谁的什么问题』，项目就基本出局？","tr":"用极短时间讲清痛点、方案、亮点，让评委记住一个点；第一句话就要砸中问题，而不是从技术架构讲起。","asks":["你的 Pitch 第一句话是什么——是痛点还是自我介绍？","你以为讲全 5 个亮点更稳，评委是不是一个都记不住？","掐表练 3 遍：每遍超时多少？删掉哪句最不心疼？"],"hints":["第一句直接砸痛点：『收费员每天多花 2 小时对账』；队名和感谢放到最后一句。","做删减实验：5 个亮点讲一遍、1 个亮点讲一遍，让听众复述，留下记得住的那版。","手机掐表练 3 遍并录音，超时先删形容词和架构细节；每遍记录秒数，直到稳定在限时内。"],"blanks":[{"pre":"Pitch 的第一句话应该讲","post":"","a":["55eb54K5","6Zeu6aKY"]},{"pre":"好的 Pitch 让评委记住","post":"个核心点","a":["5LiA","MQ=="]}]},{"cat":2,"term":"Demo 演示","en":"Demo","q":"为什么现场跑通一次真实流程，胜过 20 页 PPT？","tr":"用可操作的真实结果证明方案成立，Show don't tell；演示路径要提前排练，并备好录屏防止现场翻车。","asks":["演示的黄金路径是哪一条？多少秒内必须出现『哇』的那一幕？","你以为现场网络和设备都靠谱，断网了怎么办？","有没有提前录一段完整流程视频作为兜底，并真机彩排过？"],"hints":["选最短出效果的路径：从真实输入到『哇』的结果控制在 30 秒内，中间步骤能预填就预填。","按最坏情况准备：假设断网、投影失败，本地缓存一份数据、手机热点备用。","提前录一段 60 秒完整流程视频存本地，用真机和现场同型号设备至少彩排一遍。"],"blanks":[{"pre":"Demo 的黄金法则是 Show, don't ","post":"","a":["dGVsbA=="]},{"pre":"演示前必须准备","post":"以防现场翻车","a":["5b2V5bGP","5aSH55So5b2V5bGP","5aSH55So5pa55qGI"]}]},{"cat":2,"term":"API / SDK","en":"Application Programming Interface / Software Development Kit","q":"为什么黑客松上没人从零造轮子，第一名往往『拼』得最快？","tr":"API 是别人开放的服务接口，SDK 是打包好的工具箱；比赛拼的是用现成能力快速组装出完整体验，而不是重写基础设施。","asks":["你的方案里哪些能力必须自研、哪些直接调现成服务？边界在哪？","你以为自研更显实力，评分表真的给『造轮子』加分吗？","开赛前把要用的 API 各跑通一个最小示例，额度、密钥、限流都确认了吗？"],"hints":["画能力清单分两栏：只有核心差异点自研；登录、支付、识别等一律调现成服务。","对照评分表：没有『自研基础设施』加分项就别造轮子，把时间投给体验和演示。","开赛前把每个要用的 API 跑通官方最小示例，确认密钥已发、额度够用、限流阈值，截图留底。"],"blanks":[{"pre":"API 全称 Application Programming ","post":"","a":["SW50ZXJmYWNl"]},{"pre":"SDK 全称 Software Development ","post":"","a":["S2l0"]}]},{"cat":2,"term":"Prompt / Agent / RAG","en":"Prompt / Agent / Retrieval-Augmented Generation","q":"为什么同样接大模型，有的队做出来像玩具，有的像产品？","tr":"Prompt 是给模型的指令，Agent 让模型自主规划并调用工具执行任务，RAG 先检索自有资料再回答、大幅减少编造；产品感来自把三者组合进真实流程。","asks":["你的场景需要的是单次问答、多步执行还是知识问答？三选一还是组合？","你以为模型什么都知道，你的私有数据它真的见过吗？","用 10 条真实问题对比测试：接 RAG 前后的答对率各是多少？"],"hints":["按任务定型：单轮问答用 Prompt，多步操作用 Agent，私有知识问答加 RAG；别为了炫技全上。","模型没见过你的资料就会编：把私有文档接入检索，回答必须附出处才算可控。","选 10 条真实业务问题，裸模型和接 RAG 各答一遍，人工标注对错算答对率，用差值说话。"],"blanks":[{"pre":"RAG 全称 Retrieval ","post":" Generation","a":["QXVnbWVudGVk"]},{"pre":"RAG 主要解决大模型的","post":"问题","a":["5bm76KeJ","57yW6YCg"]}]},{"cat":2,"term":"Vibe Coding","en":"Vibe Coding","q":"为什么有人不懂语法也能一晚上做出能跑的产品，这算作弊吗？","tr":"用自然语言指挥 AI 写代码，人负责意图、拆解和验收，AI 负责实现；规则允许时这是正当的提效手段，验收能力才是新瓶颈。","asks":["比赛规则对 AI 生成代码的边界是什么——允许用哪些工具、要不要声明？","你以为不会语法就做不出产品，真正的瓶颈是不是『判断做得对不对』？","留一段人机协作记录：你下了什么指令、改了几轮、怎么验收的？"],"hints":["开赛先读规则原文：确认允许的 AI 工具清单和是否需声明，把截图存进队内文档。","瓶颈在验收：给每个功能写一句可判对错的验收标准，AI 产出后逐条核对，而不是看着像就收。","保留协作日志：贴关键指令、记录修改轮数和每轮验收结果，答辩时这就是工程能力的证据。"],"blanks":[{"pre":"Vibe Coding 中人类负责意图与","post":"","a":["6aqM5pS2","5Yik5pat"]},{"pre":"规则允许时 Vibe Coding 属于","post":"的提效手段","a":["5q2j5b2T","5ZCI6KeE"]}]}]};
+const KEY="fde-opc-flashcards-v2-mastered";
+let mastered=new Set();
+try{mastered=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...mastered]));}catch(e){}}
+const da=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const norm=s=>String(s).replace(/\s+/g,"").toLowerCase();
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const $=id=>document.getElementById(id);
+
+let filter="all",pool=[],pos=0,flipped=false;
+function buildPool(){pool=DATA.cards.map((c,i)=>i).filter(i=>filter==="all"||DATA.cards[i].cat===Number(filter));pos=0;}
+function curId(){return pool[pos];}
+function cur(){return DATA.cards[curId()];}
+function setFlipped(v){flipped=v;$("cardInner").classList.toggle("flipped",v);}
+
+function updateProgress(){
+  const m=pool.filter(i=>mastered.has(i)).length;
+  const pct=pool.length?Math.round(m/pool.length*100):0;
+  const fill=$("progFill");
+  fill.style.width=pct+"%";
+  fill.classList.toggle("zero",pct===0);
+  $("progText").textContent="已吃透 "+m+" / "+pool.length+" 张";
+}
+function syncTabs(){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.filter===String(filter)));
+}
+function catBadge(cat){
+  const c=DATA.cats[cat];
+  return '<span class="cat-badge" style="background:'+c.light+';color:'+c.color+'">'+c.name+'</span>';
+}
+function render(){
+  const c=cur(),id=curId(),done=mastered.has(id);
+  $("frontFace").innerHTML=
+    '<div class="front-top">'+catBadge(c.cat)+
+    '<span class="done-tag" id="frontDone"'+(done?'':' hidden')+'>✓ 已吃透</span>'+
+    '<span class="counter">'+(pos+1)+' / '+pool.length+'</span></div>'+
+    '<div class="front-mid"><h2 class="term">'+esc(c.term)+'</h2>'+
+    '<div class="en">'+esc(c.en)+'</div>'+
+    '<div class="quote">“'+esc(c.q)+'”</div></div>'+
+    '<div class="front-bottom"><span class="tip">先在心里想 10 秒：这词到底在解决啥痛点？</span>'+
+    '<button class="btn btn-dark" type="button">点击翻面看拆解 ↻</button></div>';
+
+  let sqHtml="";
+  for(let i=0;i<3;i++){
+    sqHtml+='<div class="sq sq'+i+'"><div class="sq-title">'+DATA.sq[i].t+'</div>'+
+      '<p>'+esc(c.asks[i])+'</p>'+
+      '<button class="hint-btn" type="button" data-action="hint" data-i="'+i+'">看思路 ▸</button>'+
+      '<div class="hint" id="hint'+i+'" hidden>'+esc(c.hints[i])+'</div></div>';
+  }
+  let quizHtml="";
+  for(let i=0;i<2;i++){
+    const b=c.blanks[i];
+    quizHtml+='<div class="quiz-row"><span>'+(i+1)+'. '+esc(b.pre)+'</span>'+
+      '<input class="blank" id="blank'+i+'" type="text" autocomplete="off" spellcheck="false" aria-label="填空'+(i+1)+'">'+
+      '<span>'+esc(b.post)+'</span>'+
+      '<button class="btn btn-dark btn-sm" type="button" data-action="check" data-q="'+i+'">核对</button>'+
+      '<span class="fb" id="fb'+i+'"></span></div>';
+  }
+  $("backFace").innerHTML=
+    '<div class="back-top">'+catBadge(c.cat)+'<strong class="back-term">'+esc(c.term)+'</strong>'+
+    '<button class="btn btn-sm" type="button" data-action="unflip">↩ 翻回正面</button></div>'+
+    '<div class="back-body">'+
+    '<section class="block"><h3>🗣️ 一句人话翻译（到底在讲什么）</h3><p>'+esc(c.tr)+'</p></section>'+
+    '<section class="block"><h3>🏛️ 苏格拉底三问（现场直接用）</h3>'+sqHtml+'</section>'+
+    '<section class="block"><h3>✍️ 闭卷填空自测</h3>'+
+    '<div class="quiz-status'+(done?' done':'')+'" id="quizStatus">'+(done?'✓ 本卡已吃透，可重做自测':'两题全对即记为「已吃透」，进度自动保存到本机')+'</div>'+
+    quizHtml+'</section></div>';
+
+  $("prevBtn").disabled=(pos===0);
+  $("nextBtn").disabled=(pos===pool.length-1);
+  updateProgress();syncTabs();
+}
+function go(d){
+  const n=pos+d;
+  if(n<0||n>=pool.length)return;
+  pos=n;setFlipped(false);render();
+}
+function jumpTo(id){
+  if(filter!=="all"&&DATA.cards[id].cat!==Number(filter)){filter="all";buildPool();}
+  pos=pool.indexOf(id);setFlipped(false);render();closeOverview();
+}
+function draw(){
+  const others=pool.filter(i=>i!==curId());
+  if(!others.length)return;
+  let cand=others.filter(i=>!mastered.has(i));
+  if(!cand.length)cand=others;
+  pos=pool.indexOf(cand[Math.floor(Math.random()*cand.length)]);
+  setFlipped(false);render();
+}
+function checkBlank(qi){
+  const c=cur(),inp=$("blank"+qi),fb=$("fb"+qi);
+  if(!inp)return;
+  const ok=c.blanks[qi].a.map(da).map(norm).includes(norm(inp.value));
+  inp.classList.remove("ok","bad","shake");void inp.offsetWidth;
+  if(ok){inp.classList.add("ok");fb.textContent="✓";fb.className="fb good";}
+  else{inp.classList.add("bad","shake");fb.textContent="✗ 再想想";fb.className="fb wrong";}
+  if($("blank0").classList.contains("ok")&&$("blank1").classList.contains("ok")){
+    const id=curId();
+    if(!mastered.has(id)){mastered.add(id);save();}
+    const fd=$("frontDone");if(fd)fd.hidden=false;
+    const st=$("quizStatus");
+    st.textContent="🎉 两题全对，本卡已吃透！进度已保存到本机。";
+    st.className="quiz-status done";
+    updateProgress();
+  }
+}
+function toggleHint(btn){
+  const i=btn.dataset.i,h=$("hint"+i);
+  const open=h.hidden;h.hidden=!open;
+  btn.textContent=open?"收起 ▾":"看思路 ▸";
+}
+/* overview */
+function buildOverview(){
+  let html="";
+  DATA.cats.forEach((cat,ci)=>{
+    html+='<div class="ov-group"><div class="ov-title" style="color:'+cat.color+'">● '+cat.name+'</div>';
+    DATA.cards.forEach((c,i)=>{
+      if(c.cat!==ci)return;
+      html+='<button class="ov-item" type="button" data-jump="'+i+'">'+
+        '<span>'+esc(c.term)+'</span>'+
+        (mastered.has(i)?'<span class="ov-check">✓</span>':'')+
+        '<span class="ov-en">'+esc(c.en)+'</span></button>';
+    });
+    html+='</div>';
+  });
+  $("ovBody").innerHTML=html;
+}
+function openOverview(){buildOverview();$("overlay").hidden=false;}
+function closeOverview(){$("overlay").hidden=true;}
+/* events */
+$("frontFace").addEventListener("click",()=>setFlipped(true));
+$("backFace").addEventListener("click",e=>{
+  const b=e.target.closest("[data-action]");if(!b)return;
+  if(b.dataset.action==="unflip")setFlipped(false);
+  else if(b.dataset.action==="hint")toggleHint(b);
+  else if(b.dataset.action==="check")checkBlank(Number(b.dataset.q));
+});
+$("backFace").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("blank")){
+    e.preventDefault();checkBlank(Number(e.target.id.replace("blank","")));
+  }
+});
+$("prevBtn").addEventListener("click",()=>go(-1));
+$("nextBtn").addEventListener("click",()=>go(1));
+$("flipBtn").addEventListener("click",()=>setFlipped(!flipped));
+$("drawBtn").addEventListener("click",draw);
+$("overviewBtn").addEventListener("click",openOverview);
+$("closeOv").addEventListener("click",closeOverview);
+$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeOverview();});
+$("ovBody").addEventListener("click",e=>{
+  const b=e.target.closest("[data-jump]");if(b)jumpTo(Number(b.dataset.jump));
+});
+$("tabs").addEventListener("click",e=>{
+  const t=e.target.closest(".tab");if(!t)return;
+  filter=t.dataset.filter;buildPool();setFlipped(false);render();
+});
+document.addEventListener("keydown",e=>{
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  if(!$("overlay").hidden){if(e.key==="Escape")closeOverview();return;}
+  if(e.code==="Space"){e.preventDefault();setFlipped(!flipped);}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(-1);}
+  else if(e.key==="ArrowRight"){e.preventDefault();go(1);}
+});
+buildPool();render();
+</script>
+</body>
+</html>
